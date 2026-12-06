@@ -2,6 +2,9 @@ name = "discord-dropzone"
 main = "src/worker.js"
 compatibility_date = "2026-01-01"
 
+[observability]
+enabled = true
+
 [vars]
 SITE_TITLE = "Quick Drop"
 RATE_LIMIT_MAX = "10"

@@ -147,6 +147,23 @@ function getClientIp(request) {
   );
 }
 
+/**
+ * Emit structured JSON security logs for Cloudflare Workers Logs / Observability.
+ * Never logs PIN values, webhook URLs, or user note content.
+ */
+function logSecurityEvent(request, event, details = {}) {
+  const entry = {
+    ts: new Date().toISOString(),
+    event,
+    ip: getClientIp(request),
+    country: request.headers.get("CF-IPCountry") || (request.cf && request.cf.country) || "unknown",
+    colo: (request.cf && request.cf.colo) || "unknown",
+    ua: sanitizeSingleLine(request.headers.get("User-Agent") || "", 160),
+    ...details,
+  };
+  console.warn(JSON.stringify(entry));
+}
+
 async function constantTimeEqual(a, b) {
   const encoder = new TextEncoder();
   const [hashA, hashB] = await Promise.all([
@@ -323,6 +340,10 @@ async function handleDrop(request, env) {
   // Check brute-force PIN lockout first (without incrementing)
   const pinLock = await checkRateLimit(env, "pinfail", ip, CONFIG.PIN_FAIL_MAX, CONFIG.PIN_FAIL_WINDOW, false);
   if (!pinLock.allowed) {
+    logSecurityEvent(request, "pin_locked", {
+      retryAfter: pinLock.retryAfter,
+      store: env.RATE_LIMIT_KV ? "kv" : "memory",
+    });
     return jsonResponse(
       { ok: false, error: `Bạn nhập sai PIN quá nhiều lần. Vui lòng thử lại sau ${pinLock.retryAfter} giây.` },
       429,
@@ -380,6 +401,7 @@ async function handleDrop(request, env) {
 
   // Honeypot anti-bot check
   if (honeypot.trim().length > 0) {
+    logSecurityEvent(request, "honeypot_triggered");
     return jsonResponse({ ok: false, error: "Yêu cầu bị từ chối." }, 400);
   }
 
@@ -388,7 +410,11 @@ async function handleDrop(request, env) {
   if (expectedPin.length > 0) {
     const validPin = pin.trim().length > 0 && (await constantTimeEqual(pin.trim(), expectedPin));
     if (!validPin) {
-      await checkRateLimit(env, "pinfail", ip, CONFIG.PIN_FAIL_MAX, CONFIG.PIN_FAIL_WINDOW, true);
+      const failState = await checkRateLimit(env, "pinfail", ip, CONFIG.PIN_FAIL_MAX, CONFIG.PIN_FAIL_WINDOW, true);
+      logSecurityEvent(request, "pin_failed", {
+        remainingBeforeLock: failState.allowed ? failState.remaining : 0,
+        store: env.RATE_LIMIT_KV ? "kv" : "memory",
+      });
       return jsonResponse({ ok: false, error: "Mã PIN không đúng." }, 401);
     }
   }
@@ -396,6 +422,12 @@ async function handleDrop(request, env) {
   // Check normal submission rate limit
   const rate = await checkRateLimit(env, "drop", ip, maxReq, windowSec, true);
   if (!rate.allowed) {
+    logSecurityEvent(request, "rate_limited", {
+      retryAfter: rate.retryAfter,
+      limit: maxReq,
+      windowSec,
+      store: env.RATE_LIMIT_KV ? "kv" : "memory",
+    });
     return jsonResponse(
       { ok: false, error: `Gửi quá nhanh! Vui lòng đợi ${rate.retryAfter} giây.` },
       429,

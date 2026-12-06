@@ -92,6 +92,16 @@ class TestWorkerStaticIntegrity(unittest.TestCase):
         self.assertIn("payload_json", self.src)
         self.assertIn("files[${index}]", self.src)
 
+    def test_structured_security_logging(self):
+        self.assertIn("function logSecurityEvent(", self.src)
+        for event in ("pin_locked", "honeypot_triggered", "pin_failed", "rate_limited"):
+            self.assertIn(f'"{event}"', self.src, f"Missing security log event: {event}")
+        # Ensure logSecurityEvent calls never leak PIN or user text
+        for call in re.findall(r"logSecurityEvent\(([\s\S]*?)\);", self.src):
+            self.assertNotIn("expectedPin", call)
+            self.assertNotIn("trimmedText", call)
+            self.assertNotIn("webhookUrl", call)
+
 
 class TestPreviewServerEndpoints(unittest.TestCase):
     @classmethod

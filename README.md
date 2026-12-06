@@ -36,6 +36,7 @@ Một trang web cá nhân siêu nhẹ chạy miễn phí trên **Cloudflare Work
    - `ACCESS_PIN`: đặt mã PIN ngắn bạn dễ nhớ (ví dụ `2468` hoặc một cụm từ ngắn).
    - *(Tùy chọn)* Thêm biến Text `SITE_TITLE` để đổi tiêu đề trang web.
 5. Bấm **Deploy** để lưu biến môi trường. Xong! Truy cập link `*.workers.dev` để dùng ngay.
+6. *(Tùy chọn)* Vào **Settings → Observability** bật **Workers Logs** (miễn phí) để xem log JSON chi tiết khi có spam (`pin_failed`, `pin_locked`, `rate_limited`, `honeypot_triggered`).
 
 ### Cách 2: Deploy bằng Wrangler CLI (nếu có Node.js)
 

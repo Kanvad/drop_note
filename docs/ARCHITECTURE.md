@@ -92,6 +92,14 @@ Mỗi request gửi đến `/api/drop` đi qua 7 bước kiểm tra theo đúng 
 - **Mặc định (0 cấu hình):** Lưu sliding-window trong bộ nhớ `Map` theo từng isolate của Cloudflare Worker (tự dọn khi vượt 500 khóa).
 - **Nâng cao (tùy chọn):** Khi bind thêm Cloudflare KV với tên `RATE_LIMIT_KV`, Worker tự chuyển sang đọc/ghi KV để đồng bộ giới hạn toàn cầu.
 
+### Ghi nhận log chống spam trên Cloudflare (Workers Logs)
+- Mọi sự kiện bất thường đều được ghi bằng `console.warn(JSON.stringify(...))` qua hàm `logSecurityEvent`, hỗ trợ lọc trực tiếp trên **Cloudflare Dashboard → Workers & Pages → Worker → Logs** (và bật sẵn `[observability] enabled = true` trong `wrangler.toml`):
+  - `honeypot_triggered`: Bot điền vào trường ẩn.
+  - `pin_failed`: Nhập sai `ACCESS_PIN` (kèm `remainingBeforeLock`).
+  - `pin_locked`: IP đang bị khóa brute-force PIN (kèm `retryAfter`).
+  - `rate_limited`: Vượt giới hạn gửi trong khung thời gian (kèm `retryAfter`, `limit`, `windowSec`).
+- Mỗi dòng log gồm `ts`, `event`, `ip`, `country`, `colo`, `ua` — **tuyệt đối không ghi mã PIN, Webhook URL hay nội dung ghi chú**.
+
 ---
 
 ## 4. Định dạng Tag & Chiến lược xử lý text dài
