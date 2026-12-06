@@ -1,0 +1,8 @@
+# Sao chép file này thành .dev.vars khi chạy local bằng `npx wrangler dev`
+# KHÔNG commit file .dev.vars lên Git!
+
+DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/YOUR_ID/YOUR_TOKEN
+ACCESS_PIN=123456
+SITE_TITLE=Quick Drop
+RATE_LIMIT_MAX=10
+RATE_LIMIT_WINDOW=60

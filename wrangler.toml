@@ -1,0 +1,19 @@
+name = "discord-dropzone"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+SITE_TITLE = "Quick Drop"
+RATE_LIMIT_MAX = "10"
+RATE_LIMIT_WINDOW = "60"
+
+# Bảo mật: Không đặt DISCORD_WEBHOOK_URL hay ACCESS_PIN trong file này!
+# Hãy dùng:
+#   npx wrangler secret put DISCORD_WEBHOOK_URL
+#   npx wrangler secret put ACCESS_PIN
+# Hoặc thêm trong Cloudflare Dashboard -> Worker -> Settings -> Variables and Secrets (chọn kiểu Secret).
+
+# Tùy chọn nâng cao: bật rate limit đồng bộ toàn cầu bằng Cloudflare KV (miễn phí):
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT_KV"
+# id = "YOUR_KV_NAMESPACE_ID"

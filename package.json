@@ -1,0 +1,17 @@
+{
+  "name": "discord-dropzone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal Write-Only Inbox gửi text/ảnh/file thẳng vào Discord, chạy trên Cloudflare Workers",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "secret:webhook": "wrangler secret put DISCORD_WEBHOOK_URL",
+    "secret:pin": "wrangler secret put ACCESS_PIN",
+    "test": "python3 tests/test_worker.py"
+  },
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  }
+}
