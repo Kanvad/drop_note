@@ -73,6 +73,8 @@ Chạy bộ kiểm thử tự động:
 python3 tests/test_worker.py
 ```
 
+Xem chi tiết kiến trúc, sơ đồ luồng xử lý và các lớp bảo mật tại [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ---
 
 ## Mẹo dùng an toàn trên máy công cộng
