@@ -67,10 +67,7 @@ def render_worker_html(pin_required: bool = True, site_title: str = "Quick Drop"
     }
 
     pin_block = (
-        """<div>
-          <label for="pinInput">Mã PIN xác thực</label>
-          <input type="password" id="pinInput" inputmode="text" placeholder="Nhập mã PIN..." autocomplete="new-password" required />
-        </div>"""
+        '<input type="password" id="pinInput" class="pin-compact" inputmode="text" placeholder="🔑 Mã PIN..." autocomplete="new-password" aria-label="Mã PIN" required />'
         if pin_required
         else ""
     )

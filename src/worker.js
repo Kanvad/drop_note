@@ -624,12 +624,13 @@ function renderHtml({ pinRequired, siteTitle }) {
   <title>${safeTitle}</title>
   <style>
     :root {
-      --bg: #0f1117;
-      --surface: #171a23;
-      --surface-2: #1f2430;
-      --border: #2b3142;
-      --text: #e6eaf2;
-      --muted: #8b95a7;
+      --bg: #0d1016;
+      --surface: #151923;
+      --surface-2: #1c2130;
+      --border: #272e40;
+      --border-hover: #3b455e;
+      --text: #e6ebf5;
+      --muted: #8892a6;
       --accent: #5865f2;
       --accent-hover: #4752c4;
       --danger: #ef4444;
@@ -647,51 +648,59 @@ function renderHtml({ pinRequired, siteTitle }) {
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       display: flex;
+      align-items: center;
       justify-content: center;
-      padding: 24px 16px 48px;
-      line-height: 1.5;
+      padding: 14px 12px;
+      line-height: 1.45;
     }
 
     .container {
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
     }
 
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 0 2px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
     }
 
     .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
       background: linear-gradient(135deg, #5865f2, #3b82f6);
       display: grid;
       place-items: center;
-      font-size: 18px;
+      font-size: 14px;
       flex-shrink: 0;
     }
 
     h1 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1rem;
       font-weight: 650;
       letter-spacing: -0.01em;
     }
 
-    .subtitle {
-      font-size: 0.78rem;
+    .pill-badge {
+      font-size: 0.72rem;
       color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
     }
 
     .btn-wipe {
@@ -699,10 +708,11 @@ function renderHtml({ pinRequired, siteTitle }) {
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.8rem;
+      padding: 5px 10px;
+      font-size: 0.76rem;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
     .btn-wipe:hover {
       color: #fca5a5;
@@ -711,18 +721,50 @@ function renderHtml({ pinRequired, siteTitle }) {
     }
 
     .card {
+      position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      padding: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      transition: border-color 0.15s ease;
+    }
+
+    .card.dragover {
+      border-color: var(--accent);
+    }
+
+    .drag-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      background: rgba(15, 19, 30, 0.88);
+      border: 2px dashed var(--accent);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      pointer-events: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #c7d2fe;
+      backdrop-filter: blur(2px);
+    }
+    .card.dragover .drag-overlay { display: flex; }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
 
     .tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 6px;
     }
 
     .tag-btn {
@@ -730,42 +772,47 @@ function renderHtml({ pinRequired, siteTitle }) {
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 0.84rem;
+      padding: 4px 10px;
+      font-size: 0.78rem;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
       user-select: none;
     }
-    .tag-btn:hover {
-      color: var(--text);
-      border-color: #3f4860;
-    }
-    .tag-btn.active {
-      background: rgba(88, 101, 242, 0.18);
-      color: #c7d2fe;
-      border-color: var(--accent);
-      font-weight: 550;
-    }
+    .tag-btn:hover { color: var(--text); border-color: var(--border-hover); }
+    .tag-btn.active[data-tag="note"] { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border-color: #3b82f6; font-weight: 600; }
+    .tag-btn.active[data-tag="link"] { background: rgba(6, 182, 212, 0.18); color: #67e8f9; border-color: #06b6d4; font-weight: 600; }
+    .tag-btn.active[data-tag="code"] { background: rgba(139, 92, 246, 0.18); color: #c4b5fd; border-color: #8b5cf6; font-weight: 600; }
+    .tag-btn.active[data-tag="todo"] { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: #10b981; font-weight: 600; }
+    .tag-btn.active[data-tag="urgent"] { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: #f59e0b; font-weight: 600; }
 
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    @media (max-width: 540px) {
-      .row { grid-template-columns: 1fr; }
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.78rem;
+    .meta-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
       color: var(--muted);
-      margin-bottom: 5px;
+    }
+
+    .badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .badge.warn {
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .meta-inputs {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     input[type="text"],
@@ -776,107 +823,74 @@ function renderHtml({ pinRequired, siteTitle }) {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 10px 12px;
-      font-size: 0.93rem;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
       font-family: inherit;
       outline: none;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.14s ease;
     }
     input:focus, select:focus, textarea:focus {
       border-color: var(--accent);
     }
+    input::placeholder, textarea::placeholder {
+      color: #657087;
+    }
 
     textarea {
-      min-height: 200px;
+      min-height: 150px;
+      height: clamp(160px, 34vh, 270px);
+      max-height: 55vh;
       resize: vertical;
-      line-height: 1.55;
+      padding: 10px 12px;
+      line-height: 1.52;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.9rem;
-    }
-
-    .textarea-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 6px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .badge {
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 0.75rem;
-    }
-    .badge.warn {
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.45);
-      background: rgba(245, 158, 11, 0.1);
-    }
-
-    .dropzone {
-      border: 1.5px dashed var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      text-align: center;
-      background: rgba(31, 36, 48, 0.45);
-      cursor: pointer;
-      transition: all 0.15s ease;
-      margin-top: 12px;
-    }
-    .dropzone:hover, .dropzone.dragover {
-      border-color: var(--accent);
-      background: rgba(88, 101, 242, 0.08);
-    }
-    .dropzone-hint {
-      font-size: 0.83rem;
-      color: var(--muted);
-    }
-    .dropzone-hint strong {
-      color: var(--text);
+      font-size: 0.88rem;
+      display: block;
     }
 
     .file-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
     }
     .file-list:empty { display: none; }
 
     .file-item {
-      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px;
-      font-size: 0.76rem;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      border-radius: 8px;
+      padding: 4px 6px 4px 4px;
+      max-width: 220px;
     }
     .file-thumb {
-      width: 100%;
-      height: 82px;
+      width: 34px;
+      height: 34px;
       object-fit: cover;
-      border-radius: 6px;
+      border-radius: 5px;
       background: #0d0f14;
+      flex-shrink: 0;
     }
     .file-icon {
-      width: 100%;
-      height: 82px;
-      border-radius: 6px;
+      width: 34px;
+      height: 34px;
+      border-radius: 5px;
       background: #141822;
       display: grid;
       place-items: center;
-      font-size: 26px;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .file-meta {
+      min-width: 0;
+      line-height: 1.25;
     }
     .file-name {
+      font-size: 0.75rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -884,102 +898,131 @@ function renderHtml({ pinRequired, siteTitle }) {
     }
     .file-size {
       color: var(--muted);
-      font-size: 0.72rem;
+      font-size: 0.69rem;
     }
     .file-remove {
-      position: absolute;
-      top: 5px;
-      right: 5px;
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       border-radius: 999px;
       border: none;
-      background: rgba(15, 17, 23, 0.85);
-      color: #f87171;
+      background: transparent;
+      color: var(--muted);
       cursor: pointer;
-      font-size: 13px;
+      font-size: 14px;
       line-height: 1;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
     }
-    .file-remove:hover { background: var(--danger); color: #fff; }
+    .file-remove:hover { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
 
-    .options-bar {
-      display: grid;
-      grid-template-columns: ${pinRequired ? "1fr 1fr" : "1fr"};
-      gap: 10px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-    @media (max-width: 540px) {
-      .options-bar { grid-template-columns: 1fr; }
-    }
-
-    .actions {
+    .dock {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-top: 16px;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
     }
 
-    .shortcut-hint {
-      font-size: 0.78rem;
-      color: var(--muted);
+    .dock-left, .dock-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    kbd {
+
+    .btn-attach {
       background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 2px 6px;
-      font-size: 0.74rem;
-      font-family: inherit;
       color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn-attach:hover { border-color: var(--border-hover); background: #242a3c; }
+
+    .select-compact {
+      width: auto;
+      padding: 7px 9px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .select-compact:focus { color: var(--text); }
+
+    .pin-compact {
+      width: 145px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
     }
 
     .btn-send {
       background: var(--accent);
       color: #fff;
       border: none;
-      border-radius: 9px;
-      padding: 11px 22px;
-      font-size: 0.94rem;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.08s ease;
+      transition: background 0.14s ease, transform 0.08s ease;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      white-space: nowrap;
     }
     .btn-send:hover:not(:disabled) { background: var(--accent-hover); }
     .btn-send:active:not(:disabled) { transform: translateY(1px); }
     .btn-send:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .status {
-      margin-top: 14px;
-      padding: 11px 14px;
-      border-radius: 9px;
-      font-size: 0.87rem;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
       display: none;
     }
     .status.show { display: block; }
     .status.ok {
       background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.4);
+      border: 1px solid rgba(16, 185, 129, 0.38);
       color: #6ee7b7;
     }
     .status.err {
       background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.4);
+      border: 1px solid rgba(239, 68, 68, 0.38);
       color: #fca5a5;
     }
 
-    .privacy-note {
-      margin-top: 14px;
-      text-align: center;
-      font-size: 0.76rem;
+    .footer-hint {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 0 2px;
+      font-size: 0.73rem;
       color: var(--muted);
+    }
+
+    kbd {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.7rem;
+      font-family: inherit;
+      color: var(--text);
     }
 
     /* Honeypot invisible to humans */
@@ -991,6 +1034,16 @@ function renderHtml({ pinRequired, siteTitle }) {
       opacity: 0;
       pointer-events: none;
     }
+
+    @media (max-width: 560px) {
+      body { align-items: flex-start; padding: 10px; }
+      .pill-badge { display: none; }
+      .meta-inputs { grid-template-columns: 1fr; gap: 6px; }
+      .dock { flex-direction: column; align-items: stretch; }
+      .dock-left, .dock-right { width: 100%; justify-content: space-between; }
+      .pin-compact { flex: 1; width: auto; }
+      .btn-send { justify-content: center; }
+    }
   </style>
 </head>
 <body>
@@ -998,88 +1051,72 @@ function renderHtml({ pinRequired, siteTitle }) {
     <header>
       <div class="brand">
         <div class="brand-icon">📥</div>
-        <div>
-          <h1>${safeTitle}</h1>
-          <div class="subtitle">Hòm thư 1 chiều gửi thẳng vào Discord — không lưu lịch sử</div>
-        </div>
+        <h1>${safeTitle}</h1>
+        <span class="pill-badge">Write-Only → Discord</span>
       </div>
-      <button type="button" class="btn-wipe" id="wipeBtn" title="Xóa trắng toàn bộ ô nhập và mã PIN">
+      <button type="button" class="btn-wipe" id="wipeBtn" title="Xóa trắng toàn bộ nội dung và mã PIN">
         🔒 Xóa sạch
       </button>
     </header>
 
     <form class="card" id="dropForm" autocomplete="off">
+      <div class="drag-overlay">📎 Thả ảnh hoặc file vào đây (tối đa 5 file · 8 MB/file)</div>
+
       <!-- Honeypot -->
       <input type="text" name="website" id="hpWebsite" class="hp-field" tabindex="-1" autocomplete="off" />
 
-      <div class="tags" id="tagGroup" role="radiogroup" aria-label="Chọn loại ghi chú">
-        <button type="button" class="tag-btn active" data-tag="note">📝 Note</button>
-        <button type="button" class="tag-btn" data-tag="link">🔗 Link</button>
-        <button type="button" class="tag-btn" data-tag="code">💻 Code</button>
-        <button type="button" class="tag-btn" data-tag="todo">✅ Todo</button>
-        <button type="button" class="tag-btn" data-tag="urgent">📌 Quan trọng</button>
-      </div>
-
-      <div class="row">
-        <div>
-          <label for="titleInput">Tiêu đề (tùy chọn)</label>
-          <input type="text" id="titleInput" maxlength="200" placeholder="VD: Link tài liệu, Lệnh Linux..." autocomplete="off" />
+      <div class="top-bar">
+        <div class="tags" id="tagGroup" role="radiogroup" aria-label="Chọn loại ghi chú">
+          <button type="button" class="tag-btn active" data-tag="note">📝 Note</button>
+          <button type="button" class="tag-btn" data-tag="link">🔗 Link</button>
+          <button type="button" class="tag-btn" data-tag="code">💻 Code</button>
+          <button type="button" class="tag-btn" data-tag="todo">✅ Todo</button>
+          <button type="button" class="tag-btn" data-tag="urgent">📌 Gấp</button>
         </div>
-        <div>
-          <label for="sourceInput">Nơi gửi (tùy chọn)</label>
-          <input type="text" id="sourceInput" maxlength="80" placeholder="VD: Phòng máy B2, Máy công ty..." autocomplete="off" />
+        <div class="meta-inline">
+          <span id="charCount">0 ký tự</span>
+          <span id="modeBadge" class="badge">Embed</span>
         </div>
       </div>
 
-      <div class="field">
-        <label for="textInput">Nội dung (có thể bấm Ctrl+V để dán thẳng ảnh chụp màn hình)</label>
-        <textarea id="textInput" placeholder="Dán text, link, code hoặc ảnh chụp màn hình vào đây..." spellcheck="false"></textarea>
-        <div class="textarea-meta">
-          <span id="charCount">0 ký tự · 0 dòng</span>
-          <span id="modeBadge" class="badge">Gửi dạng Embed</span>
-        </div>
+      <div class="meta-inputs">
+        <input type="text" id="titleInput" maxlength="200" placeholder="Tiêu đề (tùy chọn)..." autocomplete="off" aria-label="Tiêu đề" />
+        <input type="text" id="sourceInput" maxlength="80" placeholder="Nơi gửi (VD: Máy trường)..." autocomplete="off" aria-label="Nơi gửi" />
       </div>
 
-      <div class="dropzone" id="dropzone">
-        <input type="file" id="fileInput" multiple hidden />
-        <div class="dropzone-hint">
-          <strong>Chọn file</strong>, kéo thả vào đây, hoặc <strong>Ctrl+V</strong> để dán ảnh<br />
-          Tối đa 5 file · 8 MB/file (tổng 15 MB)
-        </div>
-      </div>
+      <textarea id="textInput" placeholder="Dán text, link, code... hoặc bấm Ctrl+V dán thẳng ảnh chụp màn hình" spellcheck="false" aria-label="Nội dung" autofocus></textarea>
 
+      <input type="file" id="fileInput" multiple hidden />
       <div class="file-list" id="fileList"></div>
 
-      <div class="options-bar">
-        <div>
-          <label for="longMode">Khi text dài (&gt; 3.800 ký tự)</label>
-          <select id="longMode">
-            <option value="auto" selected>Tự động (đính kèm file .txt)</option>
-            <option value="split">Chia thành nhiều tin nhắn liên tiếp</option>
-            <option value="file">Luôn đính kèm file .txt</option>
+      <div class="dock">
+        <div class="dock-left">
+          <button type="button" class="btn-attach" id="attachBtn" title="Chọn file (tối đa 5 file, 8 MB/file)">
+            📎 <span id="attachLabel">Đính kèm</span>
+          </button>
+          <select id="longMode" class="select-compact" title="Cách xử lý khi text dài vượt 3.800 ký tự" aria-label="Chế độ text dài">
+            <option value="auto" selected>Text dài: Tự động (.txt)</option>
+            <option value="split">Text dài: Chia nhiều tin</option>
+            <option value="file">Text dài: Luôn xuất .txt</option>
           </select>
         </div>
-        ${
-          pinRequired
-            ? `<div>
-          <label for="pinInput">Mã PIN xác thực</label>
-          <input type="password" id="pinInput" inputmode="text" placeholder="Nhập mã PIN..." autocomplete="new-password" required />
-        </div>`
-            : ""
-        }
-      </div>
-
-      <div class="actions">
-        <span class="shortcut-hint">Phím tắt: <kbd>Ctrl</kbd> + <kbd>Enter</kbd> để gửi</span>
-        <button type="submit" class="btn-send" id="sendBtn">Gửi vào Discord ↗</button>
+        <div class="dock-right">
+          ${
+            pinRequired
+              ? `<input type="password" id="pinInput" class="pin-compact" inputmode="text" placeholder="🔑 Mã PIN..." autocomplete="new-password" aria-label="Mã PIN" required />`
+              : ""
+          }
+          <button type="submit" class="btn-send" id="sendBtn">Gửi ↗</button>
+        </div>
       </div>
 
       <div class="status" id="statusBox" role="status" aria-live="polite"></div>
     </form>
 
-    <p class="privacy-note">
-      Chế độ Write-Only: trang này không lưu cookie, không dùng localStorage và không hiển thị lại các ghi chú cũ.
-    </p>
+    <div class="footer-hint">
+      <span><kbd>Ctrl</kbd>+<kbd>V</kbd> dán ảnh · Kéo thả file vào khung · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> gửi</span>
+      <span>Không cookie · Không lưu lịch sử</span>
+    </div>
   </div>
 
   <script>
@@ -1098,7 +1135,8 @@ function renderHtml({ pinRequired, siteTitle }) {
       const longModeSelect = document.getElementById("longMode");
       const pinInput = document.getElementById("pinInput");
       const hpWebsite = document.getElementById("hpWebsite");
-      const dropzone = document.getElementById("dropzone");
+      const attachBtn = document.getElementById("attachBtn");
+      const attachLabel = document.getElementById("attachLabel");
       const fileInput = document.getElementById("fileInput");
       const fileList = document.getElementById("fileList");
       const charCount = document.getElementById("charCount");
@@ -1111,6 +1149,7 @@ function renderHtml({ pinRequired, siteTitle }) {
       let tagManuallyPicked = false;
       let attachedFiles = [];
       let isSubmitting = false;
+      let dragDepth = 0;
 
       function showStatus(message, type) {
         statusBox.textContent = message;
@@ -1148,7 +1187,13 @@ function renderHtml({ pinRequired, siteTitle }) {
         const trimmed = val.trim();
         const len = trimmed.length;
         const lines = trimmed ? trimmed.split(/\\r?\\n/).length : 0;
-        charCount.textContent = len.toLocaleString("vi-VN") + " ký tự · " + lines + " dòng";
+        charCount.textContent = len > 0
+          ? len.toLocaleString("vi-VN") + " ký tự · " + lines + " dòng"
+          : "0 ký tự";
+
+        attachLabel.textContent = attachedFiles.length > 0
+          ? attachedFiles.length + "/" + MAX_FILES + " file"
+          : "Đính kèm";
 
         // Auto-detect link if user hasn't manually chosen a tag
         if (!tagManuallyPicked && /^https?:\\/\\/\\S+$/i.test(trimmed)) {
@@ -1157,23 +1202,23 @@ function renderHtml({ pinRequired, siteTitle }) {
 
         const mode = longModeSelect.value;
         if (len === 0 && attachedFiles.length > 0) {
-          modeBadge.textContent = "Gửi " + attachedFiles.length + " tệp đính kèm";
+          modeBadge.textContent = attachedFiles.length + " tệp";
           modeBadge.className = "badge";
         } else if (mode === "file" && len > 0) {
-          modeBadge.textContent = "Sẽ đính kèm file .txt";
+          modeBadge.textContent = "Kèm .txt";
           modeBadge.className = "badge warn";
         } else if (len > EMBED_LIMIT) {
           if (mode === "split") {
             const est = Math.ceil(len / ${CONFIG.SPLIT_CHUNK_LIMIT});
             modeBadge.textContent = est > ${CONFIG.MAX_SPLIT_CHUNKS}
-              ? "Quá dài → tự chuyển thành file .txt"
-              : "Sẽ chia khoảng " + est + " tin nhắn";
+              ? "Quá dài → .txt"
+              : "Chia ~" + est + " tin";
           } else {
-            modeBadge.textContent = "Vượt " + EMBED_LIMIT + " ký tự → đính kèm .txt";
+            modeBadge.textContent = "Kèm .txt";
           }
           modeBadge.className = "badge warn";
         } else {
-          modeBadge.textContent = "Gửi gọn trong Embed";
+          modeBadge.textContent = "Embed";
           modeBadge.className = "badge";
         }
       }
@@ -1211,7 +1256,6 @@ function renderHtml({ pinRequired, siteTitle }) {
       }
 
       function renderFileList() {
-        // Revoke old object URLs
         fileList.querySelectorAll("img[data-url]").forEach((img) => {
           URL.revokeObjectURL(img.dataset.url);
         });
@@ -1236,6 +1280,9 @@ function renderHtml({ pinRequired, siteTitle }) {
             item.appendChild(icon);
           }
 
+          const meta = document.createElement("div");
+          meta.className = "file-meta";
+
           const nameEl = document.createElement("div");
           nameEl.className = "file-name";
           nameEl.textContent = file.name;
@@ -1244,6 +1291,9 @@ function renderHtml({ pinRequired, siteTitle }) {
           const sizeEl = document.createElement("div");
           sizeEl.className = "file-size";
           sizeEl.textContent = formatBytes(file.size);
+
+          meta.appendChild(nameEl);
+          meta.appendChild(sizeEl);
 
           const removeBtn = document.createElement("button");
           removeBtn.type = "button";
@@ -1256,15 +1306,14 @@ function renderHtml({ pinRequired, siteTitle }) {
             updateStats();
           });
 
-          item.appendChild(nameEl);
-          item.appendChild(sizeEl);
+          item.appendChild(meta);
           item.appendChild(removeBtn);
           fileList.appendChild(item);
         });
       }
 
-      // Click / drag-drop upload
-      dropzone.addEventListener("click", () => fileInput.click());
+      // Click button to select files
+      attachBtn.addEventListener("click", () => fileInput.click());
       fileInput.addEventListener("change", () => {
         if (fileInput.files && fileInput.files.length > 0) {
           addFiles(Array.from(fileInput.files));
@@ -1272,14 +1321,23 @@ function renderHtml({ pinRequired, siteTitle }) {
         }
       });
 
-      dropzone.addEventListener("dragover", (e) => {
+      // Drag & drop anywhere on the card
+      form.addEventListener("dragenter", (e) => {
         e.preventDefault();
-        dropzone.classList.add("dragover");
+        dragDepth++;
+        form.classList.add("dragover");
       });
-      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
-      dropzone.addEventListener("drop", (e) => {
+      form.addEventListener("dragover", (e) => {
         e.preventDefault();
-        dropzone.classList.remove("dragover");
+      });
+      form.addEventListener("dragleave", () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) form.classList.remove("dragover");
+      });
+      form.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        form.classList.remove("dragover");
         if (e.dataTransfer && e.dataTransfer.files.length > 0) {
           addFiles(Array.from(e.dataTransfer.files));
         }
@@ -1315,15 +1373,16 @@ function renderHtml({ pinRequired, siteTitle }) {
         }
       });
 
-      // Ctrl+Enter / Cmd+Enter to submit
+      // Keyboard shortcuts: Ctrl/Cmd+Enter to send, Escape to dismiss status
       document.addEventListener("keydown", (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
           e.preventDefault();
           form.requestSubmit();
+        } else if (e.key === "Escape") {
+          clearStatus();
         }
       });
 
-      // Wipe everything (including PIN) for leaving public PC cleanly
       function wipeContent(includePin) {
         titleInput.value = "";
         textInput.value = "";
@@ -1342,6 +1401,7 @@ function renderHtml({ pinRequired, siteTitle }) {
         wipeContent(true);
         clearStatus();
         showStatus("Đã xóa sạch nội dung và mã PIN khỏi trang.", "ok");
+        textInput.focus();
       });
 
       form.addEventListener("submit", async (e) => {
@@ -1403,7 +1463,7 @@ function renderHtml({ pinRequired, siteTitle }) {
         } finally {
           isSubmitting = false;
           sendBtn.disabled = false;
-          sendBtn.textContent = "Gửi vào Discord ↗";
+          sendBtn.textContent = "Gửi ↗";
         }
       });
 
